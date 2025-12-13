@@ -44,7 +44,9 @@ export const sidebarData: SidebarData = {
             icon: "campaign_builder",
             href: "#",
             subItems: [
-                { label: "Campaigns", icon: "dot", href: "/crm/campaigns" }
+                { label: "Build a new Campaign", icon: "dot", href: "/crm/campaign/new-campaign" },
+                { label: "Campaign History", icon: "dot", href: "/crm/campaign/history" },
+                { label: "Active Campaign", icon: "dot", href: "/crm/campaign/active" }
             ]
         },
         {

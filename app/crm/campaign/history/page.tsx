@@ -1,0 +1,118 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { getCampaignHistory, CampaignHistoryItem } from "../../../../data/campaignHistory";
+import CampaignAnalyticsDashboard from "../../../../components/campaign/CampaignAnalyticsDashboard";
+
+export default function CampaignHistoryPage() {
+    const [history, setHistory] = useState<CampaignHistoryItem[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [selectedCampaign, setSelectedCampaign] = useState<CampaignHistoryItem | null>(null);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            setLoading(true);
+            try {
+                const data = await getCampaignHistory();
+                setHistory(data);
+            } catch (error) {
+                console.error("Failed to fetch campaign history", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchData();
+    }, []);
+
+    // 1. Detail View State
+    if (selectedCampaign) {
+        return (
+            <div className="p-6 md:p-8 w-full max-w-[1600px] mx-auto min-h-screen bg-white font-sans text-slate-800 animate-in fade-in slide-in-from-right-4 duration-500">
+                {/* Back Button */}
+                <button
+                    onClick={() => setSelectedCampaign(null)}
+                    className="flex items-center gap-2 text-slate-600 hover:text-slate-900 font-medium mb-6 transition-colors"
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    Back to History
+                </button>
+
+                <CampaignAnalyticsDashboard
+                    data={selectedCampaign.analytics}
+                    title={selectedCampaign.name}
+                />
+            </div>
+        );
+    }
+
+    return (
+        <div className="p-6 md:p-8 w-full max-w-[1600px] mx-auto min-h-screen bg-white font-sans text-slate-800">
+
+            {/* Header */}
+            <div className="mb-8">
+                <h1 className="text-2xl font-bold text-slate-900 mb-1">Campaign Builder</h1>
+                <p className="text-xs text-slate-500">Start your campaign with precision targeting and smart segmentation.</p>
+            </div>
+
+            {/* Navigation Tabs */}
+            <div className="flex bg-slate-100 p-1 rounded-lg w-fit mb-12">
+                <Link href="/crm/campaign/new-campaign" className="px-6 py-2 rounded-md text-xs font-medium text-slate-500 hover:text-slate-800 flex items-center gap-2">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    Build a new Campaign
+                </Link>
+                <button className="px-6 py-2 rounded-md text-xs font-semibold bg-white shadow-sm text-slate-800 flex items-center gap-2">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    Campaign History
+                </button>
+                <Link href="/crm/campaign/active" className="px-6 py-2 rounded-md text-xs font-medium text-slate-500 hover:text-slate-800 flex items-center gap-2">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    Active Campaign
+                </Link>
+            </div>
+
+            {loading ? (
+                // Loading State
+                <div className="flex items-center justify-center h-64">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                </div>
+            ) : history.length === 0 ? (
+                // 2. Empty State
+                <div className="flex flex-col items-center justify-center min-h-[400px] text-center animate-in fade-in duration-700">
+                    <p className="text-sm font-medium text-slate-600">No recent campaign history found !!</p>
+                </div>
+            ) : (
+                // 3. List View
+                <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    {history.map((campaign) => (
+                        <div
+                            key={campaign.id}
+                            className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm hover:shadow-md transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+                        >
+                            <div className="flex-1">
+                                <h3 className="text-sm font-bold text-slate-800 mb-3">{campaign.name}</h3>
+                                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-8 text-xs text-slate-500">
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-medium text-slate-400">Start Date:</span>
+                                        <span className="text-slate-600">{campaign.startDate}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-medium text-slate-400">End Date:</span>
+                                        <span className="text-slate-600">{campaign.endDate}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button
+                                onClick={() => setSelectedCampaign(campaign)}
+                                className="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-6 py-2.5 text-xs font-medium transition-colors shadow-sm min-w-[140px]"
+                            >
+                                View Analytics
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
